@@ -29,7 +29,45 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, Field
-from scipy.ndimage import maximum_filter, median_filter, sobel
+
+try:
+    from scipy.ndimage import median_filter as _scipy_median_filter, sobel as _scipy_sobel
+    HAS_SCIPY = True
+except ImportError:
+    HAS_SCIPY = False
+
+
+def sobel(arr: np.ndarray, axis: int = -1) -> np.ndarray:
+    """Sobel gradient matching scipy.ndimage.sobel with pure-NumPy fallback."""
+    if HAS_SCIPY:
+        return _scipy_sobel(arr, axis=axis)
+    p = np.pad(arr.astype(np.float32, copy=False), 1, mode="edge")
+    if axis == 1 or axis == -1:
+        return (
+            (p[:-2, 2:] + 2.0 * p[1:-1, 2:] + p[2:, 2:])
+            - (p[:-2, :-2] + 2.0 * p[1:-1, :-2] + p[2:, :-2])
+        )
+    return (
+        (p[2:, :-2] + 2.0 * p[2:, 1:-1] + p[2:, 2:])
+        - (p[:-2, :-2] + 2.0 * p[:-2, 1:-1] + p[:-2, 2:])
+    )
+
+
+def median_filter(arr: np.ndarray, size: int = 3) -> np.ndarray:
+    """Chunked 2D median filter matching scipy.ndimage.median_filter with pure-NumPy fallback."""
+    if HAS_SCIPY:
+        return _scipy_median_filter(arr, size=size)
+    k = size // 2
+    h, w = arr.shape
+    padded = np.pad(arr, k, mode="edge")
+    out = np.empty_like(arr)
+    chunk = 128
+    for r0 in range(0, h, chunk):
+        r1 = min(h, r0 + chunk)
+        win = np.lib.stride_tricks.sliding_window_view(padded[r0 : r1 + 2 * k, :], (size, size))
+        flat = win.reshape(r1 - r0, w, size * size)
+        out[r0:r1] = np.median(flat, axis=2).astype(arr.dtype, copy=False)
+    return out
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB_DIR = ROOT / "web"
@@ -492,5 +530,6 @@ def api_dataset() -> JSONResponse:
     return JSONResponse({"dataMode": "DEMO", "message": "No live GEE export yet; frontend uses structured 11-taluka baseline."})
 
 
-# Serve web/ statically at root (single-port production deployment)
-app.mount("/", StaticFiles(directory=str(WEB_DIR), html=True), name="web")
+# Serve web/ statically at root (single-port local/Docker production deployment)
+if WEB_DIR.exists():
+    app.mount("/", StaticFiles(directory=str(WEB_DIR), html=True), name="web")

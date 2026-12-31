@@ -1,0 +1,13 @@
+.env
+.env.*
+.git/
+__pycache__/
+*.py[cod]
+.venv/
+*.cmd
+Dockerfile
+.dockerignore
+render.yaml
+README.md
+pipeline/
+

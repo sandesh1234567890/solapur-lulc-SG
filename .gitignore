@@ -1,6 +1,7 @@
 # Environment & secrets
 .env
 .env.*
+.vercel/
 
 # Python
 __pycache__/
@@ -14,3 +15,6 @@ venv/
 .DS_Store
 Thumbs.db
 *.log
+
+
+.vercel

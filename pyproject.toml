@@ -1,0 +1,14 @@
+[project]
+name = "solapur-lulc-gis"
+version = "2.0.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn>=0.32.0",
+  "numpy>=1.26.0",
+  "pillow>=10.0.0",
+  "python-multipart>=0.0.9",
+]
+
+[tool.vercel]
+entrypoint = "backend.app:app"
