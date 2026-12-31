@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: solapur-lulc-gis
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+

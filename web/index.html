@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Solapur District — LULC Geospatial Analysis Platform</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Left Technical Navigation Rail -->
+  <aside class="rail" id="rail" aria-label="Primary navigation">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </div>
+      <div style="min-width:0;flex:1;">
+        <div class="brand-title">Solapur LULC GIS</div>
+        <div class="brand-sub">MH · DT-526 · 14,913.6 km²</div>
+      </div>
+      <button class="rail-close-btn" id="btn-close-rail" type="button" aria-label="Close navigation">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="nav-section">Spatial Analysis</div>
+    <nav class="nav" id="nav">
+      <button class="active" data-view="map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        LULC Map &amp; Swipe
+      </button>
+      <button data-view="charts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Area &amp; Charts
+      </button>
+      <button data-view="compare">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        Change Detection
+      </button>
+      <button data-view="alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Change Alerts
+        <span class="nav-count" id="alert-count">7</span>
+      </button>
+    </nav>
+
+    <div class="nav-section">Hazard &amp; Resources</div>
+    <nav class="nav">
+      <button data-view="rwh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        Rainwater Harvesting
+      </button>
+      <button data-view="ndvi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        Agri Stress (NDVI)
+      </button>
+      <button data-view="flood">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 6c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+        Flood Mapping
+      </button>
+    </nav>
+
+    <div class="nav-section">Data &amp; ML Pipeline</div>
+    <nav class="nav">
+      <button data-view="upload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Classify Image
+      </button>
+      <button data-view="gee">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 17 4 4 4-4"/></svg>
+        Sentinel-2 / GEE
+      </button>
+      <button data-view="accuracy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        Model Accuracy
+      </button>
+    </nav>
+
+    <div class="rail-status">
+      <div class="status-row"><span>Boundaries</span><span class="status-pill ok">11 LGD</span></div>
+      <div class="status-row"><span>FastAPI</span><span class="status-pill warn" id="api-pill">CHECK</span></div>
+      <div class="status-row"><span>Earth Engine</span><span class="status-pill warn" id="gee-pill">UNAUTH</span></div>
+    </div>
+  </aside>
+  <div class="rail-backdrop" id="rail-backdrop" aria-hidden="true"></div>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-head">
+        <button class="mobile-menu-btn" id="btn-mobile-menu" type="button" aria-label="Open navigation" aria-controls="rail" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-left">
+          <h1 id="view-title">Land Use &amp; Land Cover Map</h1>
+          <p id="view-sub">Official Census 2011 / LGD 11-taluka boundaries · Swipe compare · Draw-to-Analyze</p>
+        </div>
+      </div>
+      <div class="toolbar topbar-toolbar">
+        <span class="tag-demo" id="data-badge">DEMO STATS</span>
+        <label class="field-inline">Taluka:
+          <select id="taluka-filter" title="Filter all metrics, charts and map to a specific taluka">
+            <option value="ALL">All 11 Talukas (District)</option>
+          </select>
+        </label>
+        <label class="field-inline">Year:
+          <select id="year-select" title="Active analysis year"></select>
+        </label>
+        <button class="btn" id="btn-export-csv">Export CSV</button>
+        <button class="btn primary" id="btn-pdf-report">Export PDF Report</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Print-only Engineering Report Header -->
+      <div class="print-header">
+        <h1 style="font-size:18pt;">Solapur District — Land Use &amp; Land Cover Analysis Report</h1>
+        <p id="print-meta" style="font-size:9pt;color:#475569;margin-top:3px;"></p>
+      </div>
+
+      <!-- KPI Strip (updates dynamically by Taluka + Year) -->
+      <section class="kpi-row" id="kpi-row"></section>
+
+      <!-- VIEW: Main Interactive 11-Taluka Map + Swipe Slider + Draw-to-Analyze -->
+      <section class="view active" id="view-map">
+        <div class="grid-map">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Solapur District — 11 Talukas (Click any taluka to drill down)</h2>
+              <div class="toolbar map-toolbar">
+                <button class="btn sm active" data-basemap="sat">Satellite</button>
+                <button class="btn sm" data-basemap="light">Light GIS</button>
+                <button class="btn sm" data-basemap="osm">Street</button>
+                <button class="btn sm active" id="btn-toggle-fill">Class Fill</button>
+                <button class="btn sm" id="btn-toggle-raster" title="Overlay real GEE Sentinel-2 10m PNG raster (web/data/raster/lulc-YEAR.png)">Real Raster</button>
+                <button class="btn sm" id="btn-toggle-alerts">Alerts</button>
+                <button class="btn sm" id="btn-toggle-swipe">Swipe Compare</button>
+                <button class="btn sm" id="btn-reset-map">Fit Extent</button>
+              </div>
+            </div>
+
+            <div class="map-shell" id="main-map-shell">
+              <div id="main-map" class="map-el"></div>
+
+              <!-- Swipe Divider UI -->
+              <div class="swipe-layer" id="swipe-ui">
+                <div class="swipe-label left" id="swipe-label-left">2019</div>
+                <div class="swipe-label right" id="swipe-label-right">2025</div>
+                <div class="swipe-divider" id="swipe-divider" style="left:50%;">
+                  <div class="swipe-handle" id="swipe-handle" title="Drag to compare Left Year vs Right Year">⇄</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="coord-bar">
+              <span id="coord-readout">LAT 17.7800° N · LON 75.5800° E · ZOOM 9</span>
+              <span>CRS: EPSG:4326 (WGS84) · Tool: Draw polygon/rectangle to analyze AOI</span>
+            </div>
+          </div>
+
+          <!-- Right Inspector Column -->
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="panel" id="swipe-controls-panel" style="display:none;">
+              <div class="panel-head"><h2>Swipe Comparison Settings</h2><span class="meta">L vs R</span></div>
+              <div class="panel-body">
+                <label class="field-inline" style="justify-content:space-between;">Left Year: <select id="swipe-left-year"></select></label>
+                <label class="field-inline" style="justify-content:space-between;">Right Year: <select id="swipe-right-year"></select></label>
+                <div class="callout">Drag the vertical handle across the map to compare dominant taluka shifts and urbanization intensity between years.</div>
+              </div>
+            </div>
+
+            <div class="panel" id="aoi-panel" style="display:none;">
+              <div class="panel-head">
+                <h2>Drawn AOI Analysis</h2>
+                <button class="btn sm" id="btn-clear-aoi">Clear</button>
+              </div>
+              <div class="panel-body" id="aoi-body"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Classification Legend</h2>
+                <span class="meta" id="legend-scope">District · 2025</span>
+              </div>
+              <div class="panel-body">
+                <div class="list" id="lulc-legend"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>11 Talukas (Geodesic km²)</h2>
+                <span class="meta">LGD Official</span>
+              </div>
+              <div class="panel-body" style="max-height:245px;overflow-y:auto;">
+                <div class="list" id="taluka-quick-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Area & Percentage Charts -->
+      <section class="view" id="view-charts">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Category Share (%)</h2><span class="meta" id="pie-scope">—</span></div>
+            <div class="panel-body"><div class="chart-box"><canvas id="chart-pie"></canvas></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Category Area (km²)</h2><span class="meta" id="bar-scope">—</span></div>
+            <div class="panel-body"><div class="chart-box"><canvas id="chart-bar"></canvas></div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>11-Taluka Land Cover Matrix</h2><span class="meta" id="matrix-year">2025</span></div>
+          <div class="table-wrap">
+            <table id="taluka-matrix-table">
+              <thead>
+                <tr>
+                  <th>Taluka</th>
+                  <th class="num">Total (km²)</th>
+                  <th class="num">Agri</th>
+                  <th class="num">Water</th>
+                  <th class="num">Built-up</th>
+                  <th class="num">Open</th>
+                  <th class="num">Veg</th>
+                  <th class="num">NDVI</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Change Detection -->
+      <section class="view" id="view-compare">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Year-wise Change Detection</h2>
+            <div class="toolbar">
+              <label class="field-inline">From: <select id="cmp-from"></select></label>
+              <label class="field-inline">To: <select id="cmp-to"></select></label>
+            </div>
+          </div>
+          <div class="panel-body"><div class="chart-box"><canvas id="chart-compare"></canvas></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Multi-Year Trend (2019–2025)</h2><span class="meta">km²</span></div>
+            <div class="panel-body"><div class="chart-box"><canvas id="chart-trend"></canvas></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Net Change Summary</h2><span class="meta" id="cmp-span">—</span></div>
+            <div class="table-wrap">
+              <table id="compare-table">
+                <thead>
+                  <tr><th>Category</th><th class="num" id="cmp-h1">2019</th><th class="num" id="cmp-h2">2025</th><th class="num">Delta (km²)</th><th class="num">Delta (%)</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Smart Change Alerts -->
+      <section class="view" id="view-alerts">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Smart Change Alerts</h2>
+            <select id="alert-filter">
+              <option value="all">All Severities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="panel-body"><div class="list" id="alert-list"></div></div>
+        </div>
+      </section>
+
+      <!-- VIEW: Rainwater Harvesting -->
+      <section class="view" id="view-rwh">
+        <div class="grid-map">
+          <div class="panel">
+            <div class="panel-head"><h2>Rainwater Harvesting Suitability (All 11 Talukas)</h2><span class="meta">Soil · Rainfall · Slope</span></div>
+            <div class="map-shell sm" id="rwh-map-shell">
+              <div id="rwh-map" class="map-el"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Suitability Index (0–100)</h2><span class="meta">Weighted</span></div>
+            <div class="panel-body">
+              <div class="list">
+                <div class="list-row"><span class="l"><span class="swatch" style="background:#0284c7"></span>High (≥80)</span><span class="r">Check dams</span></div>
+                <div class="list-row"><span class="l"><span class="swatch" style="background:#d97706"></span>Moderate (60–79)</span><span class="r">Farm ponds</span></div>
+                <div class="list-row"><span class="l"><span class="swatch" style="background:#64748b"></span>Low (&lt;60)</span><span class="r">Recharge pits</span></div>
+              </div>
+              <div class="list" id="rwh-list" style="max-height:330px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Agricultural Stress (NDVI) -->
+      <section class="view" id="view-ndvi">
+        <div class="grid-map">
+          <div class="panel">
+            <div class="panel-head"><h2>Agricultural Stress Map (NDVI)</h2><span class="meta">2025 Mean</span></div>
+            <div class="map-shell sm" id="ndvi-map-shell">
+              <div id="ndvi-map" class="map-el"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>NDVI Health Ranking</h2><span class="meta">Mean Index</span></div>
+            <div class="panel-body">
+              <div class="list">
+                <div class="list-row"><span class="l"><span class="swatch" style="background:#dc2626"></span>Severe Stress</span><span class="r">&lt; 0.25</span></div>
+                <div class="list-row"><span class="l"><span class="swatch" style="background:#d97706"></span>Moderate Stress</span><span class="r">0.25–0.45</span></div>
+                <div class="list-row"><span class="l"><span class="swatch" style="background:#16a34a"></span>Healthy</span><span class="r">&gt; 0.45</span></div>
+              </div>
+              <div class="list" id="ndvi-list" style="max-height:330px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Flood Mapping -->
+      <section class="view" id="view-flood">
+        <div class="grid-map">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Flood-Affected Area Mapping (Bhima &amp; Sina Basins)</h2>
+              <div class="toolbar map-toolbar">
+                <button class="btn sm" id="btn-flood-before">Pre-Flood</button>
+                <button class="btn sm active" id="btn-flood-after">Post-Flood</button>
+              </div>
+            </div>
+            <div class="map-shell sm" id="flood-map-shell">
+              <div id="flood-map" class="map-el"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Inundation Summary</h2><span class="meta" id="flood-label">Post-Flood</span></div>
+            <div class="panel-body">
+              <div class="list" id="flood-stats"></div>
+              <div class="callout">In production GEE mode, swap to Sentinel-1 SAR (VH polarization) for cloud-free monsoon flood detection.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Upload & Classify Real Satellite Image (FastAPI Backend) -->
+      <section class="view" id="view-upload">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Upload Satellite Image</h2><span class="meta">POST /api/classify</span></div>
+            <div class="panel-body">
+              <div class="dropzone" id="dropzone">
+                <h3>Drop PNG, JPG, WEBP, or GeoTIFF (.tif/.tiff)</h3>
+                <p>Server runs spectral-index (ExG, VARI, NDWI-proxy) + Sobel texture 5-class classification with 3×3 median denoising. Multi-band GeoTIFF uses true NDVI/NDWI when rasterio is installed.</p>
+                <input type="file" id="upload-input" accept=".png,.jpg,.jpeg,.webp,.tif,.tiff" style="display:none;" />
+              </div>
+              <div class="toolbar">
+                <label class="field-inline">Approx. Scene Area (km², optional):
+                  <input type="number" id="upload-area-km2" placeholder="e.g. 25" min="0.1" step="0.1" style="width:105px;" />
+                </label>
+                <button class="btn primary" id="btn-run-classify" disabled>Run Classification</button>
+              </div>
+              <div id="upload-status" class="callout">Select a satellite image (up to 25 MB) to classify on the Python FastAPI backend.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Classification Results</h2>
+              <div class="toolbar">
+                <button class="btn sm" id="btn-dl-classified" disabled>Download PNG</button>
+                <button class="btn sm" id="btn-dl-class-csv" disabled>Export CSV</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="list" id="upload-metrics"></div>
+              <div class="table-wrap"><table id="upload-table"><thead><tr><th>Class</th><th class="num">Pixels</th><th class="num">Share (%)</th><th class="num">Area (km²)</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Visual Overlay (Original vs 5-Class Classified)</h2>
+            <label class="field-inline">Overlay Opacity:
+              <input type="range" id="overlay-opacity" min="0" max="100" value="65" />
+              <span class="mono" id="opacity-val">65%</span>
+            </label>
+          </div>
+          <div class="panel-body">
+            <div class="grid-2">
+              <div class="img-compare"><img id="img-orig" alt="Original satellite image preview" /></div>
+              <div class="img-compare">
+                <img id="img-orig-bg" alt="Background satellite image" />
+                <img id="img-cls" class="img-overlay" style="opacity:0.65;" alt="Classified LULC overlay" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Real Sentinel-2 / GEE Connection -->
+      <section class="view" id="view-gee">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Google Earth Engine Status</h2><button class="btn sm" id="btn-refresh-gee">Refresh</button></div>
+            <div class="panel-body">
+              <div class="list" id="gee-status-list"></div>
+              <div class="toolbar">
+                <input type="text" id="gee-project-id" placeholder="GCP Project ID (optional)" style="flex:1;" />
+                <button class="btn primary" id="btn-run-gee" disabled>Run Sentinel-2 Export</button>
+              </div>
+              <div id="gee-log" class="code-block" style="display:none;"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Connect Your Free GEE Account</h2><span class="meta">3 Commands</span></div>
+            <div class="panel-body">
+              <div class="callout">Once authenticated, click <strong>Run Sentinel-2 Export</strong> to pull real multi-year COPERNICUS/S2_SR_HARMONIZED composites, run Random Forest training, and replace demo statistics automatically.</div>
+              <div class="code-block">cd C:\Users\sande\.gemini\antigravity\scratch\solapur-lulc\pipeline
+pip install -r requirements.txt
+earthengine authenticate
+python gee_export_solapur.py --years 2019 2021 2023 2025</div>
+              <div class="callout warn">Free for research &amp; educational use at <strong>earthengine.google.com</strong>. Optional: install <code>rasterio</code> for multi-band GeoTIFF CRS area extraction.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Model Accuracy -->
+      <section class="view" id="view-accuracy">
+        <div class="kpi-row" id="acc-kpis"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Confusion Matrix</h2><span class="meta">Validation (133 pts · LIVE GEE)</span></div>
+            <div class="table-wrap"><table id="cm-table"></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Per-Class Metrics</h2><span class="meta">Precision / Recall / F1</span></div>
+            <div class="table-wrap">
+              <table id="class-metrics-table">
+                <thead><tr><th>Class</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1 (%)</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Methodology &amp; Sensors</h2><span class="meta">Sentinel-2 L2A</span></div>
+          <div class="panel-body"><div class="callout" id="model-desc"></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="./data/solapur-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

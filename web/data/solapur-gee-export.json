@@ -1,0 +1,40 @@
+{
+  "dataMode": "LIVE_GEE",
+  "source": "Google Earth Engine — GOOGLE/DYNAMICWORLD/V1 (Jan–Apr dry-season mode) + COPERNICUS/S2_SR_HARMONIZED + COPERNICUS/S1_GRD",
+  "district": "Solapur",
+  "state": "Maharashtra",
+  "crs_analysis": "EPSG:4326 / WGS84 pixelArea (250m reduceRegion, tileScale 16)",
+  "seasonWindow": "Jan 01 – Apr 30 (consistent dry season)",
+  "totalAreaKm2": 14866.8,
+  "years": [2019, 2021, 2023, 2025],
+  "yearlyStats": {
+    "2019": { "agri": 11657.2, "water": 186.0, "built": 570.5, "open": 2376.8, "veg": 76.2 },
+    "2021": { "agri": 12429.0, "water": 365.4, "built": 733.4, "open": 1101.2, "veg": 237.9 },
+    "2023": { "agri": 12394.7, "water": 363.2, "built": 784.1, "open": 1139.8, "veg": 185.1 },
+    "2025": { "agri": 12123.7, "water": 329.8, "built": 842.3, "open": 1238.3, "veg": 332.7 }
+  },
+  "meanNdvi2025": 0.294,
+  "sarFlood2024Km2": 24.45,
+  "accuracy": {
+    "model": "Random Forest (60 trees, seed 42) trained on Sentinel-2 L2A (B2,B3,B4,B8,B11,NDVI,NDWI,NDBI) vs Dynamic World 10m (Jan–Apr 2025, 100m stratified sample)",
+    "overallAccuracy": 64.66,
+    "kappa": 0.558,
+    "trainingSamples": 367,
+    "validationSamples": 133,
+    "labels": ["Agri", "Water", "Built-up", "Open", "Veg"],
+    "matrix": [
+      [15, 0, 5, 3, 6],
+      [0, 22, 3, 0, 2],
+      [7, 0, 13, 4, 0],
+      [1, 1, 2, 18, 0],
+      [10, 0, 3, 0, 18]
+    ],
+    "perClass": [
+      { "name": "Agricultural Land",  "precision": 45.5, "recall": 51.7, "f1": 48.4 },
+      { "name": "Water Bodies",       "precision": 95.7, "recall": 81.5, "f1": 88.0 },
+      { "name": "Built-up Area",      "precision": 50.0, "recall": 54.2, "f1": 52.0 },
+      { "name": "Open / Barren Land", "precision": 72.0, "recall": 81.8, "f1": 76.6 },
+      { "name": "Vegetation",         "precision": 69.2, "recall": 58.1, "f1": 63.2 }
+    ]
+  }
+}
