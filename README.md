@@ -43,6 +43,9 @@ docker build -t solapur-lulc-gis .
 docker run --rm -p 8080:8080 solapur-lulc-gis
 ```
 
+## Contributing (2-Person Workflow)
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the branch/PR workflow, file ownership split, and priority tasks.
+
 ## Run Real Sentinel-2 / GEE Pipeline
 Use `pipeline/solapur_gee_code_editor.js` in the [GEE Code Editor](https://code.earthengine.google.com/), or run locally after authenticating:
 

@@ -10,5 +10,9 @@ __pycache__/
 venv/
 *.cmd
 README.md
+CONTRIBUTING.md
+.github/
+.gitattributes
+.env.example
 render.yaml
 

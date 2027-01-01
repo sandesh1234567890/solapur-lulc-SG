@@ -9,5 +9,9 @@ Dockerfile
 .dockerignore
 render.yaml
 README.md
+CONTRIBUTING.md
+.github/
+.gitattributes
+.env.example
 pipeline/
 
