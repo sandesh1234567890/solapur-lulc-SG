@@ -22,7 +22,7 @@ If both of us need to edit the same file (e.g., `web/app.js`), send a quick mess
 1. Accept the GitHub collaborator email invite.
 2. Clone and run locally:
    ```bash
-   git clone <REPO_URL>
+   git clone https://github.com/sandesh1234567890/solapur-lulc-gis.git
    cd solapur-lulc-gis
    pip install -r requirements.txt
    python -m uvicorn backend.app:app --host 127.0.0.1 --port 8080
